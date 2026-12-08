@@ -2,11 +2,11 @@
 # innoextract - A tool to unpack installers created by Inno Setup
 
 > **Fork notice:** This is a fork of [innoextract](https://github.com/dscharrer/innoextract)
-> by Daniel Scharrer. It adds **content-based detection of spoofed version headers**: when an
-> installer reports an unknown or deliberately faked version string (a wrong number and/or a
-> missing `(u)` Unicode marker, a trick used to defeat extraction tools), innoextract now probes
-> every known data format and uses the one that actually parses, instead of failing with a stream
-> error. See [What's different in this fork](#whats-different-in-this-fork) below.
+> by Daniel Scharrer. In addition to upstream format support through **Inno Setup 7.1.0**
+> (via upstream PR #219, including loader offset table revision 2 and 6.5+ encryption headers),
+> it adds **content-based detection of spoofed version headers** and incident-response triage
+> options (`--dump-code`, `--auto-password`, `--report`). See
+> [What's different in this fork](#whats-different-in-this-fork) below.
 
 [Inno Setup](https://jrsoftware.org/isinfo.php) is a tool to create installers for Microsoft Windows applications. innoextract allows to extract such installers under non-Windows systems without running the actual installer using wine. innoextract currently supports installers created by Inno Setup 1.2.10 to 7.1.0. Fully encrypted setup headers introduced in Inno Setup 6.5 are not supported. See [format support notes](doc/format-support.md) for the format changes and validation scope.
 
@@ -33,6 +33,20 @@ rather than fatal. Genuine, known-version installers are unaffected and take the
 
 This is useful for malware analysis and digital forensics, where deliberately obfuscated Inno
 Setup installers are common.
+
+### Modern Inno Setup format support (6.4.2 – 7.1.0)
+
+Upstream `master` currently stops at Inno Setup 6.4.0.1. This fork merges upstream PR #219 to support
+installers created by **Inno Setup 6.4.2 through 7.1.0** (data signatures `6.4.2` through `7.0.0.3`),
+including:
+
+* 64-bit setup loader offset table **revision 2** (Inno Setup 6.5+);
+* standalone CRC32-protected encryption header (Inno Setup 6.5+), parsed inside the probing loop so
+  both spoofed-version recovery and `--auto-password` / `--password` work on 6.5–7.1 installers;
+* 64-bit file-location offsets, `idskb32` 64-bit disk slices (Inno Setup 6.5.2/6.6.0+), and
+  64-bit compressed header block sizes (Inno Setup 6.7.0+).
+
+See [`doc/format-support.md`](doc/format-support.md) for the complete layout breakdown.
 
 ### Incident-response options
 
@@ -63,6 +77,18 @@ running them:
 不受影响，仍走原有代码路径。
 
 这对恶意软件分析和数字取证很有用——蓄意混淆的 Inno Setup 安装包在这些场景中很常见。
+
+### 新版 Inno Setup 格式支持（6.4.2 ～ 7.1.0）
+
+上游 `master` 目前仅支持到 Inno Setup 6.4.0.1。本分支合并了上游 PR #219，完整支持
+**Inno Setup 6.4.2 至 7.1.0**（数据版本标识 `6.4.2` ～ `7.0.0.3`）：
+
+* 支持 64 位加载器偏移表 **Revision 2**（Inno Setup 6.5+）；
+* 支持 Inno Setup 6.5+ 独立的 CRC32 加密头，并在版本探测循环内部解析，因此伪造版本全格式探测与
+  `--auto-password` / `--password` 同样适用于 6.5～7.1 安装包；
+* 支持 64 位文件定位偏移、`idskb32` 64 位分卷格式（6.5.2/6.6.0+）以及 6.7.0+ 的 64 位压缩块长度与头部布局。
+
+完整格式变更见 [`doc/format-support.md`](doc/format-support.md)。
 
 ### 应急响应相关选项
 
