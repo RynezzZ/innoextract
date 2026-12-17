@@ -1,10 +1,10 @@
-# Inno Setup format updates through 7.1.0
+# Inno Setup format updates through 7.1.1
 
 These changes extend the setup-data readers beyond the 6.4.0 layout. The original license and attribution are retained, and the additions use the same zlib license.
 
 ## Format changes
 
-The readers follow the official Inno Setup definitions in [Shared.Struct.pas](https://github.com/jrsoftware/issrc/blob/is-7_1_0/Projects/Src/Shared.Struct.pas) and the compiler serialization order. Setup-data version signatures can differ from release version numbers: Inno Setup 7.0.2 and 7.1.0 use the `7.0.0.3` data signature.
+The readers follow the official Inno Setup definitions in [Shared.Struct.pas](https://github.com/jrsoftware/issrc/blob/is-7_1_1/Projects/Src/Shared.Struct.pas) and the compiler serialization order. Setup-data version signatures can differ from release version numbers: Inno Setup 7.0.2 and 7.1.0 use the `7.0.0.3` data signature, while Inno Setup 7.1.1 uses `7.1.1`.
 
 | Data version | Changes handled |
 |---|---|
@@ -16,6 +16,7 @@ The readers follow the official Inno Setup definitions in [Shared.Struct.pas](ht
 | 6.6.1 | Wizard image opacity |
 | 6.7.0 | 64-bit compressed-header sizes, additional strings and image sets, byte-sized component/task levels, shared x86/x64 flag padding |
 | 7.0.0.3 | Compiled-code version, explicit file/registry/run bitness, run OnLog string |
+| 7.1.1 | Removed `BaseFilename` string from `TSetupHeader` (`SetupHeaderStrings` 39 → 38) |
 
 The slice reader preserves 64-bit positions and bounds its magic-ID search. Compressed-block sizes are checked against the stream offset range. Header CRC checks remain active. The existing operating-system API baseline is unchanged.
 
