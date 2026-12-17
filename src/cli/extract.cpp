@@ -814,6 +814,7 @@ void write_report(const std::string & path, const setup::info & info,
 		const setup::file_entry & f = info.files[i];
 		bool fenc = false;
 		boost::uint64_t size = f.size;
+		crypto::checksum csum = f.checksum;
 		if(f.location < info.data_entries.size()) {
 			const setup::data_entry & d = info.data_entries[f.location];
 			fenc = !!(d.options & setup::data_entry::ChunkEncrypted);
@@ -822,13 +823,16 @@ void write_report(const std::string & path, const setup::info & info,
 			} else if(d.uncompressed_size) {
 				size = d.uncompressed_size;
 			}
+			if(csum.type == crypto::None) {
+				csum = d.file.checksum;
+			}
 		}
 		std::string name = f.destination.empty() ? f.source : f.destination;
-		std::string sum = checksum_hex(f.checksum);
+		std::string sum = checksum_hex(csum);
 		os << "    { \"name\": " << jstr(name)
 		   << ", \"size\": " << size
 		   << ", \"encrypted\": " << (fenc ? "true" : "false")
-		   << ", \"checksum_type\": " << jstr(checksum_type_name(f.checksum.type))
+		   << ", \"checksum_type\": " << jstr(checksum_type_name(csum.type))
 		   << ", \"checksum\": " << (sum.empty() ? std::string("null") : jstr(sum))
 		   << " }" << (i + 1 < info.files.size() ? "," : "") << "\n";
 	}
@@ -1202,6 +1206,11 @@ void process_file(const fs::path & installer, const extract_options & o) {
 		entries |= setup::info::Files;
 		entries |= setup::info::Directories;
 		entries |= setup::info::DataEntries;
+	}
+	if(!o.report.empty()) {
+		entries |= setup::info::Files;
+		entries |= setup::info::DataEntries;
+		entries |= setup::info::RunEntries;
 	}
 	if(o.list_languages) {
 		entries |= setup::info::Languages;
